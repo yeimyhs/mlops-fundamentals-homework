@@ -69,3 +69,13 @@ htmlcov/
 .tmp/
 tmp/
 *.log
+
+
+
+songs.csv
+artists.csv
+*.zip
+data/raw.csv
+data/train.csv
+data/prod_sim.csv
+mlflow.db
