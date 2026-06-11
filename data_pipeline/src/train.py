@@ -42,6 +42,7 @@ def train(data_path: str, params: dict):
            f. Log model artifact with appropriate MLflow function
            g. End the run
     """
+    mlflow.set_tracking_uri("http://127.0.0.1:5000")
     logger.info(f"Loading training data from {data_path}")
     df = pd.read_csv(data_path)
 
@@ -51,7 +52,8 @@ def train(data_path: str, params: dict):
     # You can use the lyrics column if you want, but it requires additional text processing and may not be
     # necessary for good performance.
     # Target is 'genre', features are audio features
-    X = df.drop(["genre", "year"], axis=1, errors='ignore')
+    X = df.select_dtypes(include=["number"]).copy()
+    X = X.drop(columns=["year"], errors="ignore")
     y = df["genre"]
 
     logger.info(f"Features shape: {X.shape}, Target shape: {y.shape}")
@@ -61,6 +63,8 @@ def train(data_path: str, params: dict):
     # The dataset has 10 distinct genre classes that need to be converted to integers (0-9).
     # This is required for sklearn models which expect numeric target values.
     # TODO: Encode genre labels (use LabelEncoder from sklearn)
+    le = LabelEncoder()
+    y_encoded = le.fit_transform(y)
 
     # SCALING:
     # Use StandardScaler for LogisticRegression to standardize features (zero mean, unit variance).
@@ -69,6 +73,8 @@ def train(data_path: str, params: dict):
     # - For LogisticRegression: scale the features before training
     # - For XGBoost: use original (unscaled) features
     # TODO: Scale features using StandardScaler
+    scaler = StandardScaler()
+    X_scaled = scaler.fit_transform(X)
 
     # Get hyperparameters
     train_params = params.get("train", {})
@@ -119,6 +125,46 @@ def train(data_path: str, params: dict):
     #  6. Log metrics to MLflow
     #  7. Log model artifact with appropriate MLflow function
     #  8. End run
+    import os
+    from sklearn.metrics import accuracy_score
+    os.makedirs("models", exist_ok=True)
+    print("TRACKING URI:", mlflow.get_tracking_uri())
+    for model_name, model_params in train_params.items():
+
+        if model_name == "logistic_regression":
+            model = LogisticRegression(**model_params)
+            X_to_use = X_scaled
+
+        elif model_name == "xgboost":
+            model = xgb.XGBClassifier(
+                **model_params,
+                use_label_encoder=False,
+                eval_metric="mlogloss"
+            )
+            X_to_use = X
+
+        else:
+            continue
+
+        with mlflow.start_run(run_name=model_name):
+
+            mlflow.log_params(model_params)
+
+            model.fit(X_to_use, y_encoded)
+
+            y_pred = model.predict(X_to_use)
+
+            accuracy = accuracy_score(y_encoded, y_pred)
+
+            mlflow.log_metric("accuracy", accuracy)
+
+            model_path = f"models/{model_name}.joblib"
+            joblib.dump(model, model_path)
+
+            if model_name == "logistic_regression":
+                mlflow.sklearn.log_model(model, artifact_path="model")
+            else:
+                mlflow.xgboost.log_model(model, artifact_path="model")
 
 
 if __name__ == "__main__":

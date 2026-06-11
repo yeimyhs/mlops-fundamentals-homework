@@ -170,9 +170,9 @@ Every item below maps to a specific TODO in the code. Complete them in order —
 - [X] Save both to CSV using `to_csv(..., index=False)`
 
 **`src/train.py` → `train()`**
-- [ ] Encode `genre` labels with `LabelEncoder`
-- [ ] Scale features with `StandardScaler` (LogisticRegression only — XGBoost skips this)
-- [ ] Loop through `params['train']`, for each model:
+- [X] Encode `genre` labels with `LabelEncoder`
+- [X] Scale features with `StandardScaler` (LogisticRegression only — XGBoost skips this)
+- [X] Loop through `params['train']`, for each model:
   - Start an MLflow run (`mlflow.start_run(run_name=...)`)
   - Log hyperparameters (`mlflow.log_params(...)`)
   - Fit the model
