@@ -65,3 +65,20 @@ stages:
       md5: 2a904ba169b031b2757a76df88af6bf0.dir
       size: 4607189
       nfiles: 2
+  evaluate:
+    cmd: python src/evaluate.py --train_data data/train.csv
+    deps:
+    - path: models/
+      hash: md5
+      md5: 2a904ba169b031b2757a76df88af6bf0.dir
+      size: 4607189
+      nfiles: 2
+    - path: src/evaluate.py
+      hash: md5
+      md5: ef1cda3c170eb18616e3085d847b8357
+      size: 3005
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: 1fa1f78e62b8a6993d82a73ae32efacd
+      size: 203
