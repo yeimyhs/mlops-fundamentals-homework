@@ -180,22 +180,22 @@ Every item below maps to a specific TODO in the code. Complete them in order —
   - Save the model artifact (`mlflow.sklearn.log_model` or `mlflow.xgboost.log_model`)
 
 **`src/evaluate.py` → `evaluate_and_register()`**
-- [ ] Call `client.create_model_version(name, source, run_id)` to register the best run
-- [ ] Call `client.set_registered_model_alias(name, "champion", version)` to tag it
+- [X] Call `client.create_model_version(name, source, run_id)` to register the best run
+- [X] Call `client.set_registered_model_alias(name, "champion", version)` to tag it
 
 ---
 
 ### Stage 2 — Model Serving (`model_serving/`) · *5 pts* · [Rubric §2](GRADING_RUBRIC.md#2-model-serving-5-points)
 
 **`app/main.py` → `SpotifyFeatures`**
-- [ ] Add the audio feature fields with correct types to the Pydantic model
+- [X] Add the audio feature fields with correct types to the Pydantic model
 
 **`app/main.py` → `GET /health`**
-- [ ] Implement the health endpoint returning `{"status": "healthy"}`
+- [X] Implement the health endpoint returning `{"status": "healthy"}`
 
 **`app/main.py` → `log_requests` middleware**
-- [ ] Read the request body and parse as JSON
-- [ ] Append a JSON line (with timestamp) to `logs/api_requests.jsonl`
+- [X] Read the request body and parse as JSON
+- [X] Append a JSON line (with timestamp) to `logs/api_requests.jsonl`
 - [ ] Reconstruct the request before passing to `call_next`
 
 **`app/main.py` → `predict_genre()`**

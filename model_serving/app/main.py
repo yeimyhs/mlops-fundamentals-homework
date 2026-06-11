@@ -4,6 +4,7 @@ import json
 import logging
 import os
 from pathlib import Path
+from datetime import datetime
 
 app = FastAPI(title="Spotify Genre Classifier API", version="1.0.0")
 
@@ -23,8 +24,18 @@ logger = logging.getLogger(__name__)
 #   instrumentalness (float), liveness (float), valence (float),
 #   tempo (float), duration_ms (int)
 class SpotifyFeatures(BaseModel):
-    pass
-
+    danceability: float
+    energy: float
+    key: int
+    loudness: float
+    mode: int
+    speechiness: float
+    acousticness: float
+    instrumentalness: float
+    liveness: float
+    valence: float
+    tempo: float
+    duration_ms: int
 
 class PredictionResponse(BaseModel):
     genre: str
@@ -51,14 +62,41 @@ async def log_requests(request: Request, call_next):
              request = Request(request.scope, receive)
       6. Call response = await call_next(request) and return it
     """
+
+    if request.method == "POST" and request.url.path == "/predict":
+
+        body_bytes = await request.body()
+
+        try:
+            body_json = json.loads(body_bytes.decode())
+            body_json["timestamp"] = datetime.utcnow().isoformat()
+            os.makedirs("logs", exist_ok=True)
+
+            with open("logs/api_requests.jsonl", "a") as f:
+                f.write(json.dumps(body_json) + "\n")
+
+        except Exception as e:
+            logger.warning(f"Failed to log request: {e}")
+
+        async def receive():
+            return {
+                "type": "http.request",
+                "body": body_bytes
+            }
+
+        request = Request(request.scope, receive)
+
     response = await call_next(request)
+
     return response
 
 
 # TODO: Implement the GET /health endpoint.
 #   It should return {"status": "healthy"} with a 200 status code.
 #   This is used by load balancers and CI checks to verify the API is up.
-
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
 
 @app.post("/predict", response_model=PredictionResponse)
 def predict(features: SpotifyFeatures) -> PredictionResponse:
